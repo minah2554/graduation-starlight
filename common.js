@@ -6,9 +6,15 @@ const CONFIG={
   perPerson:3,                   // 한 사람이 보낼 수 있는 글 수. 규칙과 함께 바꾸기
   maxChars:60,
   // 비워 두면 연습 모드(같은 브라우저 안에서만 연결). 비밀번호와 로그인 이메일은 여기에 적지 않음
-  firebase:{apiKey:'',authDomain:'',databaseURL:'',projectId:'',appId:''}
+  firebase:{
+    apiKey:'AIzaSyAM7qDta5ryxsGvIG5zpU5HFybaklsApik',
+    authDomain:'graduation-starlight.firebaseapp.com',
+    databaseURL:'https://graduation-starlight-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId:'graduation-starlight',
+    appId:'1:973648113845:web:3e48ef0d13c0ca779b8efc'
+  }
 };
-const VERSION='v2.0';
+const VERSION='v2.1';
 
 /* ===== 공통 도구 ===== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
