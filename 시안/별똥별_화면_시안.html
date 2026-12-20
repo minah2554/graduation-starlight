@@ -20,14 +20,14 @@ h1{font:400 3.8vh 'Jua',sans-serif}
 .final .top,.final .qr{opacity:0}
 #stage{pointer-events:none;display:flex;align-items:center;justify-content:center;padding:9vh 1.5vw 19vh}
 .card{flex:0 0 auto;margin:0 1.4vw;width:min(38vw,68vh);transition:transform .75s cubic-bezier(.5,0,.7,.4),opacity .25s .5s}
-.n2 .card{width:min(34vw,64vh)}.n3 .card{width:min(28vw,60vh)}.n4 .card{width:min(21vw,50vh)}
-.n2 .card,.n3 .card,.n4 .card{margin-top:-5vh}.n2 .card:nth-child(even),.n3 .card:nth-child(even),.n4 .card:nth-child(even){margin-top:7vh}
+.n2 .card{width:min(34vw,64vh)}.n3 .card{width:min(28vw,60vh)}.n4 .card{width:min(21vw,50vh)}.n5 .card{width:min(16.4vw,50vh)}
+.n2 .card,.n3 .card,.n4 .card,.n5 .card{margin-top:-5vh}.n2 .card:nth-child(even),.n3 .card:nth-child(even),.n4 .card:nth-child(even),.n5 .card:nth-child(even){margin-top:7vh}
 .sway{animation:sway 5s ease-in-out infinite alternate}
 @keyframes sway{from{transform:translateY(-.5vh) rotate(-.5deg)}to{transform:translateY(.5vh) rotate(.5deg)}}
 .paper{position:relative;padding:3.6vh 2.6vw 2.8vh;border-radius:.4vh;background:#FBF2DC;color:var(--ink);box-shadow:0 1.6vh 4vh rgba(2,3,14,.6),0 0 9vh rgba(190,180,255,.22);transform:scale(.04) rotate(-24deg);opacity:0;transition:transform .75s cubic-bezier(.2,1.25,.4,1),opacity .2s}
 .paper:before{content:"";position:absolute;left:1vh;right:1vh;top:1vh;bottom:1vh;border:1px solid rgba(43,57,66,.28);border-radius:.3vh}
 .p1{background:#E7F0E4}.p2{background:#FBE8E0}.p3{background:#E5EDF5}
-.n2 .paper,.n3 .paper,.n4 .paper{padding:3.2vh 1.8vw 2.4vh}
+.n2 .paper,.n3 .paper,.n4 .paper,.n5 .paper{padding:3.2vh 1.8vw 2.4vh}
 .card.on .paper{transform:rotate(-1deg);opacity:1}
 .card:nth-child(even).on .paper{transform:rotate(1.1deg)}
 .to,.tx,.fr{position:relative;opacity:0;transition:opacity .7s .5s}
@@ -36,7 +36,7 @@ h1{font:400 3.8vh 'Jua',sans-serif}
 .to{display:flex;align-items:center;font-size:2.3vh;color:#7A5520}
 .to svg{width:3.6vh;height:2.8vh;margin-right:.7vh;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .tx{margin:.8vh 0 1.2vh;font:400 6vh/1.2 'Nanum Pen Script',cursive;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;background:linear-gradient(transparent calc(100% - 1px),rgba(43,57,66,.2) 0) 0 0/100% 1.2em}
-.n2 .tx{font-size:5.3vh}.n3 .tx{font-size:4.8vh}.n4 .tx{font-size:4.6vh}
+.n2 .tx{font-size:5.3vh}.n3 .tx{font-size:4.8vh}.n4 .tx,.n5 .tx{font-size:4.6vh}
 .fr{font-size:2.2vh;text-align:right}
 footer{position:absolute;left:0;right:0;bottom:1.5vh;text-align:center;font-size:max(11px,1.6vh);color:var(--soft);pointer-events:none}
 .sep{margin:0 .7em;opacity:.6}
@@ -45,6 +45,15 @@ footer{position:absolute;left:0;right:0;bottom:1.5vh;text-align:center;font-size
 .bar button:hover{background:#23274A}
 .bar button:focus-visible{outline:2px solid var(--cream)}
 .hide .bar{opacity:0;pointer-events:none}
+@media (max-aspect-ratio:11/10){ /* 세로 화면: 휴대폰, 세운 태블릿 */
+  h1{font-size:min(2.8vh,5.6vw)}.count{font-size:min(2vh,3.8vw)}.count b{font-size:min(2.6vh,5vw)}
+  #stage{padding:20vh 2vw 24vh}
+  .n1 .card{width:min(86vw,60vh)}.n2 .card{width:44vw}.n1 .paper{padding:3vh 6vw 2.4vh}
+  .tx{font-size:min(4.6vh,9.4vw)}.n2 .tx{font-size:min(3.8vh,5.4vw)}.to,.fr{font-size:min(2.1vh,4vw)}
+  .n2 .paper{padding:3vh 3.6vw 2.4vh}
+  .qr{display:none} /* 휴대폰으로 보는 사람에게는 QR이 필요 없음 */
+  footer{font-size:min(1.5vh,2.5vw)}
+}
 </style>
 </head>
 <body>
@@ -56,7 +65,7 @@ footer{position:absolute;left:0;right:0;bottom:1.5vh;text-align:center;font-size
   <button data-new="1">새 글 1통</button><button data-new="18">새 글 18통 몰림</button>
   <button data-set="0">별 0개</button><button data-set="30">별 30개</button><button data-set="100">별 100개</button><button data-set="255">별 255개</button>
   <button id="fin">마지막 장면</button><button id="mus">음악 켜기</button><input id="file" type="file" accept="audio/*" hidden></div>
-<footer>© 2026 MINARI STUDIO. All rights reserved.<span class="sep">|</span>Graduation Starlight Web App v0.5</footer>
+<footer>© 2026 MINARI STUDIO. All rights reserved.<span class="sep">|</span>Graduation Starlight Web App v0.6</footer>
 <script>
 const MUSIC='../더윈드-다시 만나.m4a'; // 저작권이 있는 음원이라 저장소에는 올리지 않음(.gitignore)
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),R=Math.random,PI=Math.PI;
@@ -97,9 +106,9 @@ const grid=(x,y)=>PERM[((x&255)<<8)|(y&255)];
 function noise(x,y){const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);
   return (grid(i,j)*(1-u)+grid(i+1,j)*u)*(1-v)+(grid(i,j+1)*(1-u)+grid(i+1,j+1)*u)*v;}
 function fbm(x,y,o){let s=0,a=.5,n=0;while(o--){s+=a*noise(x,y);n+=a;x=x*2.03+17.3;y=y*2.03+9.1;a*=.52;}return s/n;}
-const SCHOOL=.25; // 은하수가 시작되는 왼쪽 아래
+let SCHOOL=.25,ROOF=0; // 은하수가 시작되는 왼쪽 아래. 세로 화면에서는 가운데
 function school(c){
-  const x=W*SCHOOL,u=H*.0115,top=H*.85,warm=['255,206,128','255,222,164','255,190,108'];
+  const x=W*SCHOOL,u=Math.min(H*.0115,W*.0145),top=H*.97-u*10.4,warm=['255,206,128','255,222,164','255,190,108'];
   const glow=(gx,gy,gr,a)=>{const q=c.createRadialGradient(gx,gy,0,gx,gy,gr);q.addColorStop(0,'rgba(255,204,130,'+a+')');q.addColorStop(.4,'rgba(255,190,120,'+a*.3+')');q.addColorStop(1,'rgba(255,180,110,0)');c.fillStyle=q;c.fillRect(gx-gr,gy-gr,gr*2,gr*2);};
   c.save();c.translate(x,0);c.scale(1.5,1);glow(0,H*.9,20*u,.2);c.restore(); // 학교 둘레의 옅은 불빛
   c.fillStyle='#0A0A1B';c.fillRect(x-23*u,top,46*u,14*u);c.fillRect(x-4*u,top-3.4*u,8*u,17*u);c.fillRect(x-19*u,top-1*u,3*u,1*u);c.fillRect(x+13*u,top-1.3*u,4*u,1.3*u);
@@ -169,7 +178,7 @@ function buildArt(){
   art=c2;
 }
 function loadPen(){return document.fonts?document.fonts.load("100px 'Nanum Pen Script'",'졸업을축하합니다빛나는오늘,더빛날내일을응원합니다').catch(()=>{}):Promise.resolve();}
-function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;U=Math.min(W/1280,H/720);cv.width=W*D;cv.height=H*D;paintBg();buildArt();}
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2,3840/W);U=Math.max(.55,Math.min(W/1280,H/720));SCHOOL=W/H<1.1?.5:.25;ROOF=H*.97-Math.min(H*.0115,W*.0145)*10;cv.width=W*D;cv.height=H*D;paintBg();buildArt();}
 
 /* ---------- 편지와 별 ---------- */
 function seat(){ // 고르게 놓으면 인위적이라 후보를 셋만 비교
@@ -199,9 +208,9 @@ function draw(now){
   lit.forEach((l,i)=>{if(l.out)return;const q=targets[i%Math.max(1,targets.length)],e=q?ease(f*1.35-q.d):0,k=shimmer(t*.8,l.p),x=l.x*W,y=l.y*H;
     star(x+(q?q.x-x:0)*e,y+(q?q.y-y:0)*e,l.r*U*(.8+.35*k)*(1-.45*g),.45+.55*k,l.c);});
   for(let i=0;i<26;i++){const k=(t*.045+i/26)%1,s=Math.sin(i*12.9)*.5; // 학교에서 잔잔히 떠오르는 작은 빛
-    star(SCHOOL*W+(s*.42+Math.sin(t*.5+i*2)*.012+k*.1*Math.sin(i*5))*H,(.85-.34*k)*H,(6+5*Math.abs(Math.sin(i*7)))*U,Math.sin(k*PI)*.9*(1-f),i%3?2:1);}
+    star(SCHOOL*W+(s*.42+Math.sin(t*.5+i*2)*.012+k*.1*Math.sin(i*5))*H,ROOF-.34*k*H,(6+5*Math.abs(Math.sin(i*7)))*U,Math.sin(k*PI)*.9*(1-f),i%3?2:1);}
   rises=rises.filter(m=>{const k=(now-m.t)/1500,l=m.l;if(k<0)return true;
-    const x0=SCHOOL*W+(l.x0-.5)*.36*H,y0=.855*H,x1=l.x*W,y1=l.y*H,qx=(x0+x1)/2+(x1-x0)*.25,qy=y0+(y1-y0)*.25;
+    const x0=SCHOOL*W+(l.x0-.5)*.36*H,y0=ROOF,x1=l.x*W,y1=l.y*H,qx=(x0+x1)/2+(x1-x0)*.25,qy=y0+(y1-y0)*.25;
     const at=p=>{p=ease(Math.max(0,p));const n=1-p;return [n*n*x0+2*n*p*qx+p*p*x1,n*n*y0+2*n*p*qy+p*p*y1];};
     for(let i=60;i>0;i--){const p=at(k-i*.0035);dot(p[0],p[1],(2-i*.028)*U,.16*(1-i/61));}
     const p=at(k);star(p[0],p[1],13*U,1);
@@ -234,7 +243,7 @@ async function show(b){
   }
   b.forEach(l=>{l.out=false;if(letters.includes(l))burst(l.x*W,l.y*H,6,50);});st.innerHTML='';showing=false;
 }
-const many=()=>W/H>2?4:3; // 한 번에 보여 줄 편지 수: 옆으로 긴 화면은 4통
+const many=()=>{const q=W/H;return q>2.8?5:q>2?4:q>1.4?3:W>=700?2:1;}; // 한 번에 보여 줄 편지 수: 화면이 옆으로 길수록 많이
 function old(n,skipped){ // 지난 글 뽑기: 모두 한 번씩 나온 뒤 다시 섞음
   const b=[],ok=l=>l.lit&&!queue.includes(l)&&!skipped.includes(l)&&!b.includes(l);
   while(b.length<n){const i=deck.findIndex(ok);
