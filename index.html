@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>졸업식 별빛 방명록</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<!-- 글꼴은 화면을 먼저 그린 뒤에 적용: 글꼴 서버가 막혀도 빈 화면이 되지 않게 함. 지우지 마세요 -->
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%}
+#bg{position:fixed;left:0;top:0;width:100%;height:100%}
+main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 30vh;text-align:center}
+h1{font-size:clamp(30px,6vw,52px)}
+main p{margin:8px 0 28px;font-size:18px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.btn.main{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+footer{position:fixed;left:0;right:0;bottom:6px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main><h1>졸업식 별빛 방명록</h1><p>졸업생이 남긴 한마디가 밤하늘의 별이 됩니다.</p>
+<nav><a class="btn main" href="write/">글 남기기</a><a class="btn" href="tv/">큰 화면</a><a class="btn" href="admin/">교사 관리</a></nav></main>
+<footer></footer>
+<script src="common.js"></script><script src="sky.js"></script>
+<script>
+const paint=()=>{const b=$('#bg'),W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2),c=b.getContext('2d');b.width=W*D;b.height=H*D;c.scale(D,D);paintSky(c,W,H,.8,Math.min(W,360));paintLand(c,W,H);};
+paint();let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;paint();}});
+if(location.protocol==='file:')$$('nav a').forEach(a=>{a.href+='index.html';});
+</script>
+</body>
+</html>

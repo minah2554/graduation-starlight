@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>교사 관리 - 졸업식 별빛 방명록</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<!-- 글꼴은 화면을 먼저 그린 뒤에 적용: 글꼴 서버가 막혀도 빈 화면이 되지 않게 함. 지우지 마세요 -->
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../style.css">
+<style>
+main{max-width:1040px;margin:0 auto;padding:24px 16px 40px;display:grid;gap:16px}
+.demo{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row h1,.row h2{margin-right:auto}
+h1{font-size:28px}h2{font-size:21px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.sw label{display:flex;align-items:flex-start;padding:12px;border:1px solid #454A72;border-radius:8px;cursor:pointer}
+.sw input{width:22px;height:22px;min-height:22px;flex:none;margin:2px 10px 0 0}
+small{display:block;font-size:14px;color:var(--soft)}
+ul{list-style:none;padding:0;margin-top:12px}
+li{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #353A66}
+li p{overflow-wrap:anywhere}
+.warn{color:#FFC2B8}
+@media (max-width:600px){li{grid-template-columns:1fr auto}li div:first-child{grid-column:1/3}}
+footer{padding:0 16px 24px}
+</style>
+</head>
+<body>
+<main id="main" hidden>
+  <div class="row"><h1>교사 관리</h1><a class="btn" id="goTv" target="_blank">큰 화면 열기</a><a class="btn" id="goWrite" target="_blank">학생 화면 열기</a><button id="out" hidden>로그아웃</button></div>
+  <p class="demo" id="demo" hidden>연습 모드예요. 이 브라우저 안에서만 연결되고 로그인이 없어요. <button id="sample">예시 글 8통 넣기</button></p>
+  <section class="panel"><h2>화면 조작</h2><div class="sw" id="sw"></div></section>
+  <section class="panel"><h2>보관하기</h2><div class="row" style="margin-top:12px"><a class="btn" id="goPrint" target="_blank">모아보기 인쇄·PDF</a><button id="csv">엑셀용 파일 받기</button><button id="poster">밤하늘 포스터 받기</button></div>
+    <small style="margin-top:8px">엑셀용 파일에는 이름을 숨긴 학생의 이름도 들어 있으니 선생님만 보관해 주세요. 인쇄물과 포스터에는 '익명의 졸업생'으로 나와요.</small></section>
+  <section class="panel"><div class="row"><h2>도착한 글 <span id="n">0</span>통</h2><button class="danger" id="clear">모두 지우기</button></div><ul id="list"></ul></section>
+</main>
+<footer></footer>
+<script src="../common.js"></script><script src="../sky.js"></script>
+<script>
+let L=[],S=STATE,db;
+const SW=[['open','글 받기','끄면 학생이 보낼 수 없고 큰 화면의 QR도 사라져요.'],['paused','편지 멈춤','펼친 편지를 바로 거두고 별만 보여 줘요.'],['final','마지막 장면','축하 인사가 별자리로 떠올라요.'],['qr','큰 화면에 QR 보이기','']];
+const try_=p=>Promise.resolve(p).catch(denied);
+const when=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const who=l=>{const q=l.id.split('-');return q[0]+'반 '+q[1]+'번';};
+$('#goTv').href=page('tv');$('#goWrite').href=page('write');$('#goPrint').href=page('print');$('#demo').hidden=ONLINE;
+$('#sw').innerHTML=SW.map(s=>'<label><input type="checkbox" data-k="'+s[0]+'"><span>'+s[1]+'<small>'+s[2]+'</small></span></label>').join('');
+$('#sw').onchange=e=>{const b=e.target,v=b.checked;try_(Promise.resolve(db.set(b.dataset.k,v)).catch(x=>{b.checked=!v;throw x;}));};
+function list(all){
+  L=sorted(all);$('#n').textContent=L.length;
+  $('#list').innerHTML=L.slice().reverse().map(l=>'<li><div>'+who(l)+'<small>'+when(l.ts)+'</small></div><div><small>'+TO[kind(l)]+'</small><p>'+esc(l.text)+'</p><small>'+esc(l.from)+(l.anon?' (화면에는 익명)':'')+(shown(l)?'':' <span class="warn">거친 말이 있어 큰 화면에 나오지 않아요</span>')+'</small></div><button class="danger" data-id="'+esc(l.id)+'" aria-label="'+who(l)+' 글 지우기">지우기</button></li>').join('')||'<li>아직 도착한 글이 없어요.</li>';
+}
+$('#list').onclick=e=>{const id=e.target.dataset.id,l=L.find(x=>x.id===id);if(l&&confirm(who(l)+'의 글을 지울까요? 되돌릴 수 없어요.\n\n'+l.text))try_(db.remove(id));};
+$('#clear').onclick=()=>{if(L.length&&prompt('글 '+L.length+'통이 모두 지워지고 되돌릴 수 없어요. 먼저 엑셀용 파일을 받아 두세요.\n지우려면 "모두 지우기"라고 써 주세요.')==='모두 지우기')try_(db.clear());};
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);};
+// 엑셀이 글을 수식으로 실행하지 않도록 = + - @ 로 시작하면 앞에 작은따옴표를 붙임
+const cell=v=>{v=String(v);return '"'+(/^[=+\-@\t\r]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"';};
+const csv=ls=>'\ufeff'+[['받은 때','반','번호','받는 사람','글','이름','화면에서 익명']].concat(ls.map(l=>{const q=l.id.split('-');return [new Date(l.ts).toLocaleString('ko-KR'),q[0],q[1],TO[kind(l)],l.text,l.from,l.anon?'예':'아니요'];})).map(r=>r.map(cell).join(',')).join('\r\n');
+$('#csv').onclick=()=>save(new Blob([csv(L)],{type:'text/csv'}),'졸업식 별빛 방명록.csv');
+
+/* 포스터: A3 가로, 인쇄 해상도 300dpi. 글마다 별 하나 */
+function poster(ls){
+  const W=4961,H=3508,c=document.createElement('canvas'),k=c.getContext('2d');c.width=W;c.height=H;
+  paintSky(k,W,H,3,900);const q=k.createLinearGradient(0,H*.7,0,H*.95);q.addColorStop(0,'rgba(5,7,24,.5)');q.addColorStop(1,'rgba(5,7,24,0)');k.fillStyle=q;k.fillRect(0,0,W,H);paintLand(k,W,H);
+  const S=H*.1,X=W/2,Y=H*.17;drawTitle(k,S,X,Y);drawWish(k,S,X,Y);
+  const x0=W*.045,y0=H*.375,aw=W*.91,ah=H*.46,pen=n=>n+"px 'Nanum Pen Script', cursive";let put=[];
+  for(let z=76;z>=20;z-=2){ // 모든 글이 들어가는 가장 큰 글씨를 찾음
+    const n=Math.max(1,Math.min(ls.length,aw/(z*9.5)|0)),cw=aw/n,col=new Array(n).fill(0);k.font=pen(z);
+    put=ls.map(l=>{const rows=[];let r='';
+      for(const w of l.text.split(' ')){const t=r?r+' '+w:w;if(k.measureText(t).width<=cw-z*1.6){r=t;continue;}if(r)rows.push(r);r='';
+        for(const ch of w){if(k.measureText(r+ch).width>cw-z*1.6){rows.push(r);r='';}r+=ch;}}
+      rows.push(r);let i=0;for(let j=1;j<n;j++)if(col[j]<col[i]-1)i=j; // 가장 짧은 줄에 놓음
+      const p={l,rows,x:x0+cw*(i+.5),y:y0+col[i],z};col[i]+=z*(rows.length+3.1);return p;});
+    if(Math.max.apply(null,col.concat(0))<=ah)break;
+  }
+  k.textAlign='center';k.textBaseline='top';
+  put.forEach(p=>{const z=p.z;k.globalCompositeOperation='lighter';k.drawImage(GLOW[kind(p.l)],p.x-z*.9,p.y-z*.5,z*1.8,z*1.8);k.globalCompositeOperation='source-over';
+    k.fillStyle='#FFF0CF';k.font=pen(z);p.rows.forEach((r,i)=>k.fillText(r,p.x,p.y+z*(1.1+i)));
+    k.fillStyle='#BDC1DA';k.font=pen(z*.78);k.fillText(nameOf(p.l),p.x,p.y+z*(1.2+p.rows.length));});
+  return c;
+}
+$('#poster').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='그리는 중…';
+  const ls=L.filter(shown);await loadPen();
+  if(document.fonts)await document.fonts.load("76px 'Nanum Pen Script'",ls.map(l=>l.text+nameOf(l)).join('')||'가').catch(()=>{}); // 글꼴이 글자마다 나뉘어 있어 먼저 받아 둠
+  await sleep(50);poster(ls).toBlob(x=>{if(x)save(x,'졸업식 별빛 방명록 포스터.png');else alert('포스터를 만들지 못했어요. 컴퓨터의 크롬에서 다시 해 주세요.');b.disabled=false;b.textContent='밤하늘 포스터 받기';});};
+
+// 모두 지어낸 예시
+const SAMPLES=[[0,'삼 년 동안 같이 웃어 줘서 고마워. 고등학교 가서도 꼭 연락하자!','김하늘',0],[1,'늦잠 자던 저를 끝까지 기다려 주셔서 감사합니다.','오구름',1],[2,'매일 아침 깨워 주고 도시락 챙겨 준 엄마 아빠, 이제 제가 잘할게요. 항상 건강하세요. 사랑해요!','이바다',0],[3,'여기까지 오느라 수고했어.','박가람',0],[0,'급식 줄에서 떠들던 시간이 제일 그리울 것 같아.','서노을',1],[1,'수학이 조금은 좋아졌어요. 진짜예요.','최나무',0],[0,'체육대회 때 목이 쉬도록 응원하던 우리 반, 잊지 않을게.','정이슬',0],[3,'처음 교문에 들어오던 날보다 많이 자랐다. 앞으로도 천천히 가자.','한여울',0]];
+$('#sample').onclick=()=>SAMPLES.forEach((s,i)=>{for(let n=1;n<=3;n++)if(db.add((i%4+1)+'-'+(i+1)+'-'+n,{to:s[0],text:s[1],from:s[2],anon:!!s[3],k:String(Math.random())}))break;});
+teacher((d,out)=>{db=d;$('#main').hidden=false;if(out){$('#out').hidden=false;$('#out').onclick=out;}
+  db.state(s=>{S=s;$$('#sw input').forEach(b=>{b.checked=s[b.dataset.k];});},denied);db.letters(list,denied);});
+</script>
+</body>
+</html>

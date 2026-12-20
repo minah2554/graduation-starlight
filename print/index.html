@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>모아보기 - 졸업식 별빛 방명록</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<!-- 글꼴은 화면을 먼저 그린 뒤에 적용: 글꼴 서버가 막혀도 빈 화면이 되지 않게 함. 지우지 마세요 -->
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../style.css">
+<style>
+@page{size:A4;margin:12mm}
+main{max-width:800px;margin:0 auto;padding:24px 16px}
+header{text-align:center;margin-bottom:20px}
+h1{font-size:32px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.paper{--u:6.4px;break-inside:avoid;display:flex;flex-direction:column}
+.tx{flex:1;display:flex;align-items:center;justify-content:center;font-size:29px}
+.bar{display:flex;justify-content:center;gap:8px;margin-bottom:24px}
+@media print{
+  body{background:#fff;color:#17163F}main{padding:0;max-width:none}.bar,.login{display:none}
+  #grid{gap:5mm}footer{color:#444;margin-top:6mm}
+}
+</style>
+</head>
+<body>
+<main id="main" hidden><div class="bar"><button class="main" id="go">인쇄하거나 PDF로 저장</button></div>
+<header><h1>졸업식 별빛 방명록</h1><p>빛나는 오늘, 더 빛날 내일을 응원합니다 ♡</p></header><div id="grid"></div></main>
+<footer></footer>
+<script src="../common.js"></script>
+<script>
+$('#go').onclick=()=>print();
+teacher(db=>{$('#main').hidden=false;db.letters(all=>{$('#grid').innerHTML=sorted(all).filter(shown).map(paper).join('')||'<p>아직 도착한 글이 없어요.</p>';},denied);});
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>별이 될 한마디 - 졸업식 별빛 방명록</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<!-- 글꼴은 화면을 먼저 그린 뒤에 적용: 글꼴 서버가 막혀도 빈 화면이 되지 않게 함. 지우지 마세요 -->
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../style.css">
+<style>
+#bg{position:fixed;left:0;top:0;width:100%;height:100vh}
+main{position:relative;max-width:480px;margin:0 auto;padding:26px 16px 20px}
+h1{font-size:28px}
+header p{margin:2px 0 18px}
+fieldset{border:0;padding:0;min-width:0}
+legend,label{padding:0;font-size:16px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px}
+.who input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px}
+.who span{display:flex;align-items:center;justify-content:center;min-height:46px;background:#11142F;border:1px solid #555B8C;border-radius:8px;cursor:pointer}
+.who :checked+span{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.who :focus-visible+span{outline:3px solid #8FB8FF;outline-offset:2px}
+.paper{--u:8px;box-shadow:0 10px 30px rgba(2,3,14,.6)}
+textarea{display:block;width:100%;height:148px;margin:8px 0;padding:2px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:400 33px/1.2 'Nanum Pen Script',cursive;text-align:center;resize:none}
+textarea::placeholder{color:#65638F;opacity:1}
+.len{margin:6px 0 16px;text-align:right;font-size:15px}
+.me{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.me label:nth-child(3){grid-column:1/3}
+.anon{display:flex;align-items:center;min-height:44px;margin-top:8px}
+.anon input{width:22px;min-height:22px;height:22px;margin-right:10px;flex:none}
+.note{font-size:14px;color:var(--soft)}
+#send{width:100%;min-height:54px;font-size:19px;margin-top:4px}
+#done,#closed{padding:20vh 0 30vh;text-align:center;font-size:18px}
+#done h1,#closed h1{margin-bottom:8px}
+#done button{margin-top:24px}
+.paper.fly{transition:transform 1.3s cubic-bezier(.5,0,.7,.4),opacity .3s 1s;transform:translateY(-70vh) scale(.02) rotate(12deg);opacity:0}
+footer{position:relative;margin-top:12px;padding:10px 16px 14px;background:#04050D}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+<form id="form" novalidate>
+  <header><h1>별이 될 한마디</h1><p>보낸 글은 졸업식 밤하늘의 별이 됩니다.</p></header>
+  <p class="demo" id="demo" hidden>연습 모드예요. 글이 이 브라우저 안에만 저장돼요.</p>
+  <fieldset><legend>누구에게 쓸까요?</legend><div class="who" id="who"></div></fieldset>
+  <div class="paper p0" id="paper"><p class="to" id="to"></p>
+    <textarea id="text" maxlength="60" aria-label="하고 싶은 말" placeholder="여기에 하고 싶은 말을 써 주세요"></textarea>
+    <p class="fr"><i id="con"></i><span id="from"></span></p></div>
+  <p class="len"><span id="len">0</span> / 60자</p>
+  <div class="panel"><div class="me">
+    <label>반<select id="cls"><option value="">고르기</option></select></label>
+    <label>번호<select id="num" disabled><option value="">고르기</option></select></label>
+    <label>이름<input id="name" maxlength="10" autocomplete="off"></label></div>
+    <label class="anon"><input type="checkbox" id="anon">큰 화면에 이름 숨기기</label>
+    <p class="note">이름을 숨기면 '익명의 졸업생'으로 나와요. 선생님은 누가 썼는지 볼 수 있어요. 한 사람이 세 통까지 보낼 수 있어요.</p>
+    <p class="err" id="err" role="alert"></p>
+    <button class="main" id="send">별로 띄우기</button></div>
+</form>
+<section id="done" tabindex="-1" hidden><h1>별이 되었어요</h1><p>밤하늘 어딘가에서 반짝이다가<br>별똥별이 되어 내려올 거예요.</p><button id="again">한 통 더 쓰기</button></section>
+<section id="closed" hidden><h1>지금은 글을 받지 않아요</h1><p>선생님이 접수를 열면 쓸 수 있어요.</p></section>
+</main>
+<footer></footer>
+<script src="../common.js"></script><script src="../sky.js"></script>
+<script>
+// 휴대폰에서 자판이 올라올 때마다 다시 그리지 않도록 너비가 바뀔 때만
+const paint=()=>{const b=$('#bg'),W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2),c=b.getContext('2d');b.width=W*D;b.height=H*D;c.scale(D,D);paintSky(c,W,H,.8,W<700?150:320);paintLand(c,W,H);};
+paint();let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;paint();}});
+const form=$('#form'),text=$('#text'),cls=$('#cls'),num=$('#num'),name_=$('#name'),anon=$('#anon'),err=$('#err'),send=$('#send');
+const newKey=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,n=>(n%36).toString(36)).join('');};
+let to=0,k=newKey();
+$('#demo').hidden=ONLINE;
+$('#who').innerHTML=TO.map((t,i)=>'<label><input type="radio" name="to" value="'+i+'"'+(i?'':' checked')+'><span>'+t+'</span></label>').join('');
+cls.innerHTML+=Object.keys(CONFIG.classes).map(c=>'<option value="'+c+'">'+c+'반</option>').join('');
+function view(){
+  $('#paper').className='paper p'+to;$('#to').innerHTML=CAP+TO[to];$('#con').innerHTML=CON[to];
+  $('#from').textContent=anon.checked?'익명의 졸업생':name_.value.trim();$('#len').textContent=text.value.length;
+}
+$('#who').onchange=e=>{to=+e.target.value;view();};
+text.oninput=name_.oninput=anon.onchange=view;
+cls.onchange=()=>{let h='<option value="">고르기</option>';for(let i=1;i<=(CONFIG.classes[cls.value]||0);i++)h+='<option value="'+i+'">'+i+'번</option>';num.innerHTML=h;num.disabled=!cls.value;};
+const page_=id=>{['form','done','closed'].forEach(x=>{$('#'+x).hidden=x!==id;});scrollTo(0,0);};
+form.onsubmit=async e=>{
+  e.preventDefault();if(send.disabled)return;
+  const t=text.value.replace(/\s+/g,' ').trim(),from=name_.value.replace(/\s+/g,' ').trim();
+  const stop=(el,m)=>{err.textContent=m;el.focus();};
+  if(t.length<2)return stop(text,'하고 싶은 말을 두 글자 이상 써 주세요.');
+  if(t.length>CONFIG.maxChars)return stop(text,'글은 60자까지 쓸 수 있어요.');
+  if(!cls.value)return stop(cls,'반을 골라 주세요.');
+  if(!num.value)return stop(num,'번호를 골라 주세요.');
+  if(!from||from.length>10)return stop(name_,'이름을 10자 안으로 써 주세요.');
+  if(isBad(t))return stop(text,'오래 남을 글이에요. 고운 말로 바꿔 주세요.');
+  if(isBad(from))return stop(name_,'이름을 다시 확인해 주세요.');
+  err.textContent='';send.disabled=true;send.textContent='보내는 중…';
+  let r;try{r=await sendLetter(cls.value,num.value,{to,text:t,from,anon:anon.checked,k});}catch(x){r='fail';}
+  if(r==='ok'){
+    const p=$('#paper');p.scrollIntoView({block:'center'});
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches){p.classList.add('fly');await sleep(1300);}
+    page_('done');$('#done').focus();text.value='';k=newKey();view();
+  }else if(r==='closed')page_('closed');
+  else err.textContent=r==='full'?cls.value+'반 '+num.value+'번은 이미 세 통을 모두 보냈어요. 보낸 적이 없다면 선생님께 말해 주세요.':'보내지 못했어요. 쓴 글은 그대로 있으니 인터넷을 확인하고 다시 눌러 주세요.';
+  send.disabled=false;send.textContent='별로 띄우기';
+};
+$('#again').onclick=()=>page_('form');
+view();
+isOpen().then(o=>{if(!o)page_('closed');}).catch(()=>{}); // 확인하지 못하면 보낼 때 다시 확인
+</script>
+</body>
+</html>

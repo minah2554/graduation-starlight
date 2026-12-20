@@ -1,0 +1,37 @@
+/* 모든 화면이 함께 쓰는 색, 편지지, 버튼. 볼드체는 쓰지 않음 */
+:root{--cream:#FFF0CF;--soft:#BDC1DA;--ink:#17163F;--ac:134,84,10;--u:1vh}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100%;background:#070A1C;color:var(--cream);font:400 16px/1.6 'Gowun Dodum',sans-serif;font-synthesis:none;word-break:keep-all}
+h1,h2{font-family:'Jua',sans-serif;font-weight:400;line-height:1.3}
+a{color:inherit}
+.paper{position:relative;padding:calc(var(--u)*3.6) calc(var(--u)*4) calc(var(--u)*2.8);border-radius:calc(var(--u)*.5);background:linear-gradient(160deg,#FBF9FF,#E9E4FA);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper:before{content:"";position:absolute;left:var(--u);right:var(--u);top:var(--u);bottom:var(--u);border:max(1px,calc(var(--u)*.14)) solid rgba(var(--ac),.42);border-radius:calc(var(--u)*.3);pointer-events:none}
+/* 받는 사람마다 별빛 색과 별자리가 다름 */
+.p1{--ac:14,98,78}.p2{--ac:160,42,74}.p3{--ac:32,74,168}
+.to,.tx,.fr{position:relative}
+.to{display:flex;align-items:center;font-size:calc(var(--u)*2.3);color:rgb(var(--ac))}
+.to svg{width:calc(var(--u)*3.6);height:calc(var(--u)*2.8);margin-right:calc(var(--u)*.7);fill:none;stroke:rgb(var(--ac));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tx{margin:calc(var(--u)*.8) 0 calc(var(--u)*1.2);font:400 calc(var(--u)*6)/1.2 'Nanum Pen Script',cursive;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.fr{display:flex;justify-content:space-between;align-items:flex-end;font-size:calc(var(--u)*2.2);color:#35345F}
+.fr svg{width:calc(var(--u)*8);height:calc(var(--u)*5.2);margin:calc(var(--u)*-1.4) 0 calc(var(--u)*-.4);fill:rgb(var(--ac));stroke:rgba(var(--ac),.55);stroke-width:.9;overflow:visible}
+.fr circle{stroke:none}
+footer{text-align:center;font-size:12px;color:var(--soft)}
+footer .sep{margin:0 .7em;opacity:.6}
+footer br{display:none}
+button,.btn{display:inline-block;font:inherit;text-decoration:none;color:var(--cream);background:#1B1E42;border:1px solid #555B8C;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer}
+button:hover,.btn:hover{background:#2A2E5C}
+button.main{background:var(--cream);border-color:var(--cream);color:var(--ink)}
+button.main:hover{background:#fff}
+button:disabled{opacity:.6;cursor:default}
+button.danger{color:#FFB9B0;border-color:#8C4A52}
+:focus-visible{outline:3px solid #8FB8FF;outline-offset:2px}
+input,select{width:100%;min-height:46px;font:inherit;color:var(--ink);background:#fff;border:1px solid #8A8DB5;border-radius:8px;padding:8px 12px}
+.demo{margin-bottom:14px}
+.err{min-height:1.6em;color:#FFC2B8}
+.panel{background:#11142F;border:1px solid #353A66;border-radius:12px;padding:20px}
+.login{position:fixed;z-index:9;left:50%;top:46%;transform:translate(-50%,-50%);width:min(90vw,360px);background:#11142F;border:1px solid #454A72;border-radius:12px;padding:26px;display:grid;gap:14px}
+.login h2{font-size:24px}
+.demo{background:#FFF0CF;color:#17163F;border-radius:8px;padding:10px 14px}
+@media (max-width:600px){footer .sep{display:none}footer br{display:inline}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
