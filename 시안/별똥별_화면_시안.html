@@ -18,9 +18,9 @@ h1{font:400 3.8vh 'Jua',sans-serif}
 .qr{position:absolute;right:3vw;bottom:5.6vh;display:flex;align-items:flex-end;transition:opacity .8s;font-size:2.2vh;pointer-events:none}
 .qr i{display:flex;align-items:center;justify-content:center;width:12vh;height:12vh;margin-left:1.4vh;border-radius:.8vh;background:#fff;color:#444;font-style:normal;font-size:1.9vh}
 .final .top,.final .qr{opacity:0}
-#stage{pointer-events:none;display:flex;align-items:center;justify-content:space-around;padding:9vh 3vw 19vh}
-.card{flex:0 0 auto;width:38vw;transition:transform .75s cubic-bezier(.5,0,.7,.4),opacity .25s .5s}
-.n2 .card{width:31vw}.n3 .card{width:25vw}
+#stage{pointer-events:none;display:flex;align-items:center;justify-content:center;padding:9vh 1.5vw 19vh}
+.card{flex:0 0 auto;margin:0 1.4vw;width:min(38vw,68vh);transition:transform .75s cubic-bezier(.5,0,.7,.4),opacity .25s .5s}
+.n2 .card{width:min(34vw,64vh)}.n3 .card{width:min(28vw,60vh)}
 .sway{animation:sway 5s ease-in-out infinite alternate}
 @keyframes sway{from{transform:translateY(-.5vh) rotate(-.5deg)}to{transform:translateY(.5vh) rotate(.5deg)}}
 .paper{position:relative;padding:3.6vh 2.6vw 2.8vh;border-radius:.4vh;background:#FBF2DC;color:var(--ink);box-shadow:0 1.6vh 4vh rgba(2,3,14,.6),0 0 9vh rgba(190,180,255,.22);transform:scale(.04) rotate(-24deg);opacity:0;transition:transform .75s cubic-bezier(.2,1.25,.4,1),opacity .2s}
@@ -55,7 +55,7 @@ footer{position:absolute;left:0;right:0;bottom:1.5vh;text-align:center;font-size
   <button data-new="1">새 글 1통</button><button data-new="18">새 글 18통 몰림</button>
   <button data-set="0">별 0개</button><button data-set="30">별 30개</button><button data-set="100">별 100개</button><button data-set="255">별 255개</button>
   <button id="fin">마지막 장면</button><button id="mus">음악 켜기</button><input id="file" type="file" accept="audio/*" hidden></div>
-<footer>© 2026 MINARI STUDIO. All rights reserved.<span class="sep">|</span>Graduation Starlight Web App v0.3</footer>
+<footer>© 2026 MINARI STUDIO. All rights reserved.<span class="sep">|</span>Graduation Starlight Web App v0.4</footer>
 <script>
 const MUSIC='../더윈드-다시 만나.m4a'; // 저작권이 있는 음원이라 저장소에는 올리지 않음(.gitignore)
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),R=Math.random,PI=Math.PI;
