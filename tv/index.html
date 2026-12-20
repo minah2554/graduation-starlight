@@ -140,7 +140,7 @@ function draw(now){
 }
 const hold=()=>final||paused,halt=()=>skip||hold(); // 멈추면 펼친 편지도 바로 거둠
 async function show(b){
-  showing=true;skip=false;current=b;
+  showing=true;skip=false;current=b;let read=false;
   const st=$('#stage');st.className='n'+b.length;
   st.innerHTML=b.map(l=>'<div class="card"><div class="sway">'+paper(l)+'</div></div>').join('');
   const cards=[...st.children],tx=[...st.querySelectorAll('.tx')],room=H*(b.length>1?.62:.71); // 가장 긴 글에 맞춰 함께 줄임
@@ -149,34 +149,42 @@ async function show(b){
   b.forEach((l,i)=>{l.out=true;const x0=l.x*W,y0=l.y*H;burst(x0,y0,5,40);falls.push({x0,y0,x1:mid[i][0],y1:mid[i][1],t:performance.now()+i*130});});
   await sleep(850+(b.length-1)*130);
   if(!halt()){
-    cards.forEach(c=>c.classList.add('on')); // 3. 편지 공개
+    read=true;cards.forEach(c=>c.classList.add('on')); // 3. 편지 공개
     const end=performance.now()+3900+b.reduce((a,l)=>a+l.text.length,0)*(b.length>1?38:50);
     while(performance.now()<end&&!halt()&&!forced)await sleep(80);
     cards.forEach((c,i)=>{c.style.transform='translate('+(b[i].x*W-mid[i][0])+'px,'+(b[i].y*H-mid[i][1])+'px) scale(.03)';c.style.opacity=0;}); // 4. 다시 별로
     await sleep(760);
   }
-  b.forEach(l=>{l.out=false;if(letters.includes(l))burst(l.x*W,l.y*H,6,50);});st.innerHTML='';showing=false;current=[];
+  b.forEach(l=>{l.out=false;if(letters.includes(l))burst(l.x*W,l.y*H,6,50);});st.innerHTML='';showing=false;current=[];if(read)seen+=b.length;
 }
 const many=()=>{const q=W/H;return q>2.8?5:q>2?4:q>1.4?3:W>=700?2:1;}; // 한 번에 보여 줄 편지 수: 화면이 옆으로 길수록 많이
-function old(n,skipped){ // 지난 글 뽑기: 모두 한 번씩 나온 뒤 다시 섞음
+function old(n,skipped){ // 지난 글 뽑기: 도착한 순서대로, 끝까지 가면 처음부터
   const b=[],ok=l=>l.lit&&!queue.includes(l)&&!skipped.includes(l)&&!b.includes(l);
   while(b.length<n){const i=deck.findIndex(ok);
     if(i>=0){b.push(deck.splice(i,1)[0]);continue;}
     const rest=letters.filter(ok);if(!rest.length)break;
-    deck=rest.map(l=>[R(),l]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
+    deck=rest;}
   return b;
 }
+let seen=0,want=false,auto=false;
+function setFinal(){const v=want||auto;if(v===final)return;final=v;if(v)loadPen().then(buildArt);document.body.classList.toggle('final',v);}
+async function cheer(){ // 축하 문구를 잠깐 보여 주고 편지로 돌아감. 선생님이 켠 마지막 장면은 끄지 않음
+  const until=async(ok,ms)=>{const e=performance.now()+ms;while(!ok()&&!paused&&performance.now()<e)await sleep(100);};
+  seen=0;auto=true;setFinal();await until(()=>g===1,9000);await until(()=>false,12000);auto=false;setFinal();await until(()=>f===0||final,6000);
+}
+const room=()=>Math.min(many(),CONFIG.cheerEvery-seen); // 축하 문구 전까지 남은 편지 수를 넘지 않게
 async function loop(){
   for(;;){
     if(hold()){await sleep(120);continue;}
+    if(seen>=CONFIG.cheerEvery){await cheer();continue;}
     if(forced){const l=forced;forced=null;await show([l]);continue;}
     const ready=queue.filter(l=>l.lit);
     if(ready.length){await sleep(700);if(hold())continue; // 별로 박힌 모습을 잠깐 보여 준 뒤
-      const b=queue.filter(l=>l.lit).slice(0,many());queue=queue.filter(l=>!b.includes(l));if(b.length)await show(b.concat(old(many()-b.length,b)));continue;} // 새 글이 먼저, 남는 자리는 지난 글로
+      const b=queue.filter(l=>l.lit).slice(0,room());queue=queue.filter(l=>!b.includes(l));if(b.length)await show(b.concat(old(room()-b.length,b)));continue;} // 새 글이 먼저, 남는 자리는 지난 글로
     if(queue.length){await sleep(60);continue;}
     for(let i=0;i<25&&!queue.length&&!forced&&!hold();i++)await sleep(100); // 별만 반짝이는 쉬는 틈
     if(queue.length||forced||hold())continue;
-    const b=old(many(),[]);if(b.length)await show(b);
+    const b=old(room(),[]);if(b.length)await show(b);
   }
 }
 
@@ -195,7 +203,7 @@ cv.onclick=e=>{if(final)return;let n=null,d=26;letters.forEach(l=>{const q=Math.
 
 function control(s){
   paused=s.paused;document.body.classList.toggle('noqr',!s.qr||!s.open);
-  if(s.final!==final){final=s.final;if(final)loadPen().then(buildArt);document.body.classList.toggle('final',final);}
+  want=s.final;setFinal();
 }
 $('#full').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>{});};
 let idle;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>{if($('.bar').contains(document.activeElement))document.activeElement.blur();document.body.classList.add('idle');},3000);}; // 3초 동안 움직이지 않으면 버튼과 화살표를 숨김

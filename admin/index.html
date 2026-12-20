@@ -40,7 +40,7 @@ footer{padding:0 16px 24px}
 <script src="../common.js"></script><script src="../sky.js"></script>
 <script>
 let L=[],S=STATE,db;
-const SW=[['open','글 받기','끄면 학생이 보낼 수 없고 큰 화면의 QR도 사라져요.'],['paused','편지 멈춤','펼친 편지를 바로 거두고 별만 보여 줘요.'],['final','마지막 장면','축하 인사가 별자리로 떠올라요.'],['qr','큰 화면에 QR 보이기','']];
+const SW=[['open','글 받기','끄면 학생이 보낼 수 없고 큰 화면의 QR도 사라져요.'],['paused','편지 멈춤','펼친 편지를 바로 거두고 별만 보여 줘요.'],['final','마지막 장면','축하 인사가 별자리로 떠올라요. 켜지 않아도 편지 15통마다 잠깐 나와요.'],['qr','큰 화면에 QR 보이기','']];
 const try_=p=>Promise.resolve(p).catch(denied);
 const when=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const who=l=>{const q=l.id.split('-');return q[0]+'반 '+q[1]+'번';};
@@ -89,7 +89,7 @@ $('#poster').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='�
 const SAMPLES=[[0,'삼 년 동안 같이 웃어 줘서 고마워. 고등학교 가서도 꼭 연락하자!','김하늘',0],[1,'늦잠 자던 저를 끝까지 기다려 주셔서 감사합니다.','오구름',1],[2,'매일 아침 깨워 주고 도시락 챙겨 준 엄마 아빠, 이제 제가 잘할게요. 항상 건강하세요. 사랑해요!','이바다',0],[3,'여기까지 오느라 수고했어.','박가람',0],[0,'급식 줄에서 떠들던 시간이 제일 그리울 것 같아.','서노을',1],[1,'수학이 조금은 좋아졌어요. 진짜예요.','최나무',0],[0,'체육대회 때 목이 쉬도록 응원하던 우리 반, 잊지 않을게.','정이슬',0],[3,'처음 교문에 들어오던 날보다 많이 자랐다. 앞으로도 천천히 가자.','한여울',0]];
 $('#sample').onclick=()=>SAMPLES.forEach((s,i)=>{for(let n=1;n<=3;n++)if(db.add((i%4+1)+'-'+(i+1)+'-'+n,{to:s[0],text:s[1],from:s[2],anon:!!s[3],k:String(Math.random())}))break;});
 teacher((d,out)=>{db=d;$('#main').hidden=false;if(out){$('#out').hidden=false;$('#out').onclick=out;}
-  if(ONLINE)db.tvKey().then(k=>{const u=new URL(page('tv')+'#'+k,location.href).href,b=$('#copyTv');$('#goTv').href=u;b.hidden=false;
+  if(ONLINE)db.tvKey().then(k=>{localStorage.setItem(TVKEY,k);const u=new URL(page('tv')+'#'+k,location.href).href,b=$('#copyTv');$('#goTv').href=u;b.hidden=false;
     b.onclick=()=>navigator.clipboard.writeText(u).then(()=>{b.textContent='복사했어요';setTimeout(()=>{b.textContent='큰 화면 주소 복사';},2000);}).catch(()=>prompt('이 주소를 복사하세요',u));}).catch(()=>{}); // 새 규칙을 게시하기 전이면 로그인으로 열림
   db.state(s=>{S=s;$$('#sw input').forEach(b=>{b.checked=s[b.dataset.k];});},denied);db.letters(list,denied);});
 </script>

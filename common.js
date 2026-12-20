@@ -5,6 +5,7 @@ const CONFIG={
   classes:{1:21,2:22,3:21,4:21}, // 반: 마지막 번호. 바꾸면 database.rules.json의 번호 범위도 함께 바꿔야 함
   perPerson:3,                   // 한 사람이 보낼 수 있는 글 수. 규칙과 함께 바꾸기
   maxChars:60,
+  cheerEvery:15,                 // 큰 화면에서 편지를 이만큼 읽을 때마다 축하 문구가 나옴
   // 비워 두면 연습 모드(같은 브라우저 안에서만 연결). 비밀번호와 로그인 이메일은 여기에 적지 않음
   firebase:{
     apiKey:'AIzaSyAM7qDta5ryxsGvIG5zpU5HFybaklsApik',
@@ -14,7 +15,7 @@ const CONFIG={
     appId:'1:973648113845:web:3e48ef0d13c0ca779b8efc'
   }
 };
-const VERSION='v2.3';
+const VERSION='v2.4';
 
 /* ===== 공통 도구 ===== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -102,29 +103,30 @@ async function connect(names){
 }
 const offline='<h2>연결하지 못했어요</h2><p>인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>';
 // 큰 화면: 관리 화면이 만든 비밀 주소(#열쇠)로 열면 로그인이 필요 없음. 한 번 열면 그 브라우저가 기억함
+const TVKEY='gs_tv_'+ROOM;
 async function bigScreen(run){
   if(!ONLINE)return run(new DemoDB());
-  const n='gs_tv_'+ROOM,h=location.hash.slice(1);
-  if(h){localStorage.setItem(n,h);history.replaceState(null,'',location.pathname+location.search);} // 강당 화면 주소창에 열쇠가 보이지 않게 지움
-  const key=localStorage.getItem(n);if(!key)return teacher(run);
+  const h=location.hash.slice(1),login=()=>teacher(db=>{db.tvKey().then(k=>localStorage.setItem(TVKEY,k)).catch(()=>{});run(db);},'처음 한 번만 로그인하면 이 컴퓨터에서는 다음부터 바로 열려요.');
+  if(h){localStorage.setItem(TVKEY,h);history.replaceState(null,'',location.pathname+location.search);} // 강당 화면 주소창에 열쇠가 보이지 않게 지움
+  const key=localStorage.getItem(TVKEY);if(!key)return login();
   try{await connect(['app','database']);}catch(e){const b=document.createElement('div');b.className='login';b.innerHTML=offline;document.body.appendChild(b);return;}
   const db=new FireDB(key);
-  try{await db.list.once('value');}catch(e){localStorage.removeItem(n);return teacher(run);} // 바뀐 열쇠면 로그인으로
+  try{await db.list.once('value');}catch(e){localStorage.removeItem(TVKEY);return login();} // 바뀐 열쇠면 로그인으로
   run(db);
 }
-async function teacher(run){
+async function teacher(run,hint){
   if(!ONLINE)return run(new DemoDB(),null);
   const box=document.createElement('form');box.className='login';document.body.appendChild(box);
   try{await connect(['app','auth','database']);}catch(e){box.innerHTML=offline;return;}
   const auth=firebase.auth();let started=false;
-  box.innerHTML='<h2>교사 로그인</h2><label>이메일<input type="email" name="mail" autocomplete="username" required></label><label>비밀번호<input type="password" name="pw" autocomplete="current-password" required></label><button class="main">들어가기</button><p class="err" role="alert"></p>';
+  box.innerHTML='<h2>교사 로그인</h2>'+(hint?'<p>'+hint+'</p>':'')+'<label>이메일<input type="email" name="mail" autocomplete="username" required></label><label>비밀번호<input type="password" name="pw" autocomplete="current-password" required></label><button class="main">들어가기</button><p class="err" role="alert"></p>';
   box.mail.value=localStorage.getItem('gs_mail')||'';
   const err=$('.err',box),btn=$('button',box);
   box.onsubmit=async e=>{e.preventDefault();btn.disabled=true;err.textContent='확인하는 중…';
     try{await auth.signInWithEmailAndPassword(box.mail.value.trim(),PREFIX+box.pw.value);localStorage.setItem('gs_mail',box.mail.value.trim());err.textContent='';}
     catch(x){const c=String(x&&x.code);err.textContent=c.includes('too-many')?'시도가 너무 많았어요. 잠시 뒤 다시 해 주세요.':c.includes('network')?'인터넷 연결을 확인해 주세요.':c.includes('operation-not-allowed')?'Firebase에서 이메일/비밀번호 로그인을 켜 주세요.':'이메일이나 비밀번호가 달라요.';}
     btn.disabled=false;box.pw.value='';};
-  auth.onAuthStateChanged(u=>{box.hidden=!!u;if(u&&!started){started=true;run(new FireDB(),async()=>{localStorage.removeItem('gs_mail');await auth.signOut();location.reload();});}else if(!u&&started)location.reload();});
+  auth.onAuthStateChanged(u=>{box.hidden=!!u;if(u&&!started){started=true;run(new FireDB(),async()=>{localStorage.removeItem('gs_mail');localStorage.removeItem(TVKEY);await auth.signOut();location.reload();});}else if(!u&&started)location.reload();});
 }
 const denied=e=>alert('저장된 글을 읽거나 바꿀 수 없어요. 교사 계정으로 로그인했는지, 보안 규칙을 게시했는지 확인해 주세요.\n('+((e&&e.code)||e)+')');
 
