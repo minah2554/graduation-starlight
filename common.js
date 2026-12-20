@@ -14,7 +14,7 @@ const CONFIG={
     appId:'1:973648113845:web:3e48ef0d13c0ca779b8efc'
   }
 };
-const VERSION='v2.2';
+const VERSION='v2.3';
 
 /* ===== 공통 도구 ===== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];

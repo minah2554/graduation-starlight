@@ -62,10 +62,10 @@ $('#csv').onclick=()=>save(new Blob([csv(L)],{type:'text/csv'}),'졸업식 별�
 /* 포스터: A3 가로, 인쇄 해상도 300dpi. 글마다 별 하나 */
 function poster(ls){
   const W=4961,H=3508,c=document.createElement('canvas'),k=c.getContext('2d');c.width=W;c.height=H;
-  paintSky(k,W,H,3,900);const q=k.createLinearGradient(0,H*.7,0,H*.95);q.addColorStop(0,'rgba(5,7,24,.5)');q.addColorStop(1,'rgba(5,7,24,0)');k.fillStyle=q;k.fillRect(0,0,W,H);paintLand(k,W,H);
+  paintSky(k,W,H,3,900);const q=k.createLinearGradient(0,H*.7,0,H*.95);q.addColorStop(0,'rgba(5,7,24,.5)');q.addColorStop(1,'rgba(5,7,24,0)');k.fillStyle=q;k.fillRect(0,0,W,H);schoolSize=.62;paintLand(k,W,H);schoolSize=1;
   const S=H*.1,X=W/2,Y=H*.17;drawTitle(k,S,X,Y);drawWish(k,S,X,Y);
-  const x0=W*.045,y0=H*.375,aw=W*.91,ah=H*.46,pen=n=>n+"px 'Nanum Pen Script', cursive";let put=[];
-  for(let z=76;z>=20;z-=2){ // 모든 글이 들어가는 가장 큰 글씨를 찾음
+  const x0=W*.045,y0=H*.375,aw=W*.91,ah=H*.415,pen=n=>n+"px 'Nanum Pen Script', cursive";let put=[];
+  for(let z=76;z>=16;z-=2){ // 모든 글이 들어가는 가장 큰 글씨를 찾음
     const n=Math.max(1,Math.min(ls.length,aw/(z*9.5)|0)),cw=aw/n,col=new Array(n).fill(0);k.font=pen(z);
     put=ls.map(l=>{const rows=[];let r='';
       for(const w of l.text.split(' ')){const t=r?r+' '+w:w;if(k.measureText(t).width<=cw-z*1.6){r=t;continue;}if(r)rows.push(r);r='';
