@@ -7,7 +7,7 @@
 <title>교사 관리 - 졸업식 별빛 방명록</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <!-- 글꼴은 화면을 먼저 그린 뒤에 적용: 글꼴 서버가 막혀도 빈 화면이 되지 않게 함. 지우지 마세요 -->
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../style.css">
 <style>
 main{max-width:1040px;margin:0 auto;padding:24px 16px 40px;display:grid;gap:16px}
@@ -29,7 +29,7 @@ footer{padding:0 16px 24px}
 </head>
 <body>
 <main id="main" hidden>
-  <div class="row"><h1>교사 관리</h1><a class="btn" id="goTv" target="_blank">큰 화면 열기</a><a class="btn" id="goWrite" target="_blank">학생 화면 열기</a><button id="out" hidden>로그아웃</button></div>
+  <div class="row"><h1>교사 관리</h1><a class="btn" id="goTv" target="_blank">큰 화면 열기</a><button id="copyTv" hidden>큰 화면 주소 복사</button><a class="btn" id="goWrite" target="_blank">학생 화면 열기</a><button id="out" hidden>로그아웃</button></div>
   <p class="demo" id="demo" hidden>연습 모드예요. 이 브라우저 안에서만 연결되고 로그인이 없어요. <button id="sample">예시 글 8통 넣기</button></p>
   <section class="panel"><h2>화면 조작</h2><div class="sw" id="sw"></div></section>
   <section class="panel"><h2>보관하기</h2><div class="row" style="margin-top:12px"><a class="btn" id="goPrint" target="_blank">모아보기 인쇄·PDF</a><button id="csv">엑셀용 파일 받기</button><button id="poster">밤하늘 포스터 받기</button></div>
@@ -89,6 +89,8 @@ $('#poster').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='�
 const SAMPLES=[[0,'삼 년 동안 같이 웃어 줘서 고마워. 고등학교 가서도 꼭 연락하자!','김하늘',0],[1,'늦잠 자던 저를 끝까지 기다려 주셔서 감사합니다.','오구름',1],[2,'매일 아침 깨워 주고 도시락 챙겨 준 엄마 아빠, 이제 제가 잘할게요. 항상 건강하세요. 사랑해요!','이바다',0],[3,'여기까지 오느라 수고했어.','박가람',0],[0,'급식 줄에서 떠들던 시간이 제일 그리울 것 같아.','서노을',1],[1,'수학이 조금은 좋아졌어요. 진짜예요.','최나무',0],[0,'체육대회 때 목이 쉬도록 응원하던 우리 반, 잊지 않을게.','정이슬',0],[3,'처음 교문에 들어오던 날보다 많이 자랐다. 앞으로도 천천히 가자.','한여울',0]];
 $('#sample').onclick=()=>SAMPLES.forEach((s,i)=>{for(let n=1;n<=3;n++)if(db.add((i%4+1)+'-'+(i+1)+'-'+n,{to:s[0],text:s[1],from:s[2],anon:!!s[3],k:String(Math.random())}))break;});
 teacher((d,out)=>{db=d;$('#main').hidden=false;if(out){$('#out').hidden=false;$('#out').onclick=out;}
+  if(ONLINE)db.tvKey().then(k=>{const u=new URL(page('tv')+'#'+k,location.href).href,b=$('#copyTv');$('#goTv').href=u;b.hidden=false;
+    b.onclick=()=>navigator.clipboard.writeText(u).then(()=>{b.textContent='복사했어요';setTimeout(()=>{b.textContent='큰 화면 주소 복사';},2000);}).catch(()=>prompt('이 주소를 복사하세요',u));}).catch(()=>{}); // 새 규칙을 게시하기 전이면 로그인으로 열림
   db.state(s=>{S=s;$$('#sw input').forEach(b=>{b.checked=s[b.dataset.k];});},denied);db.letters(list,denied);});
 </script>
 </body>

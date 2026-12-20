@@ -23,8 +23,9 @@ const at=(d,p)=>p.reduce((v,k)=>v==null||typeof v!=='object'?null:(v[k]===undefi
 const snap=(d,p)=>({val:()=>{const v=at(d,p);return v;},exists:()=>at(d,p)!=null,child:q=>snap(d,p.concat(String(q).split('/'))),hasChildren:a=>{const v=at(d,p);return v!=null&&typeof v==='object'&&(a||['']).every(k=>!a||v[k]!=null);},
   isNumber:()=>typeof at(d,p)==='number',isString:()=>typeof at(d,p)==='string',isBoolean:()=>typeof at(d,p)==='boolean'});
 const NOW=1000;
+let query={orderByKey:false,startAt:null};
 function run(exp,v,p,old,neu,auth){if(typeof exp==='boolean')return exp;const n=Object.keys(v);
-  try{return !!new Function('auth','now','root','data','newData',...n,'return '+exp)(auth,NOW,snap(old,[]),snap(old,p),snap(neu,p),...n.map(k=>v[k]));}catch(e){return false;}}
+  try{return !!new Function('auth','now','root','data','newData','query',...n,'return '+exp)(auth,NOW,snap(old,[]),snap(old,p),snap(neu,p),query,...n.map(k=>v[k]));}catch(e){return false;}}
 const next=(node,k,v)=>{if(node&&node[k]!==undefined&&k[0]!=='.')return [node[k],v];const w=node&&Object.keys(node).find(q=>q[0]==='$');return w?[node[w],Object.assign({},v,{[w]:k})]:[null,v];};
 function allow(kind,p,auth,old,neu){let n=rules,v={};for(let i=0;;i++){if(n&&n[kind]!==undefined&&run(n[kind],v,p.slice(0,i),old,neu,auth))return true;if(i===p.length)return false;[n,v]=next(n,p[i],v);}}
 function valid(p,auth,old,neu){
@@ -34,7 +35,7 @@ function valid(p,auth,old,neu){
   return deep(n,v,p);}
 function write(old,p,val,auth){const neu=JSON.parse(JSON.stringify(old));p=p.split('/');let d=neu;p.slice(0,-1).forEach(k=>{d=d[k]=d[k]||{};});if(val===null)delete d[p[p.length-1]];else d[p[p.length-1]]=val;
   return allow('.write',p,auth,old,neu)&&valid(p,auth,old,neu);}
-const readOk=(p,auth)=>allow('.read',p.split('/'),auth,{},{});
+const readOk=(p,auth,d)=>allow('.read',p.split('/'),auth,d||{},{});
 const K='abcdefgh12345678',ok={to:0,text:'고마워',from:'김하늘',anon:false,ts:NOW,k:K},A='rooms/graduation/letters/',T={uid:'T'},X={uid:'남'};
 const full={rooms:{graduation:{letters:{'1-1-1':ok}}}},shut={rooms:{graduation:{public:{open:false}}}};
 const yes=(v,m)=>assert.strictEqual(v,true,m),no=(v,m)=>assert.strictEqual(v,false,m);
@@ -50,6 +51,10 @@ no(write(shut,A+'1-1-1',ok,null),'접수를 닫은 뒤');
 [{text:'가'},{text:'가'.repeat(61)},{from:''},{from:'가'.repeat(11)},{to:4},{to:.5},{anon:'예'},{ts:1},{k:'짧음'},{photo:'x'}].forEach(b=>no(write({},A+'1-1-1',Object.assign({},ok,b),null),JSON.stringify(b)));
 no(write({},A+'1-1-1','글자만',null));
 yes(readOk('rooms/graduation/public/open',null),'접수 여부는 누구나');
-[null,X].forEach(u=>{no(readOk('rooms/graduation/letters',u),'글 읽기');no(readOk('rooms/graduation/control',u));no(readOk('rooms',u));no(write({},'rooms/graduation/control/final',true,u));no(write({},'rooms/graduation/public/open',false,u));});
+[null,X].forEach(u=>{no(readOk('rooms/graduation/letters',u),'글 읽기');yes(readOk('rooms/graduation/control',u));no(readOk('rooms/graduation/tvkey',u,'열쇠'));no(write({},'rooms/graduation/tvkey','0'.repeat(33),u));no(readOk('rooms',u));no(write({},'rooms/graduation/control/final',true,u));no(write({},'rooms/graduation/public/open',false,u));});
 yes(readOk('rooms/graduation/letters',T));yes(write(full,A+'1-1-1',null,T));yes(write(full,'rooms/graduation/letters',null,T));yes(write({},'rooms/graduation/control/final',true,T));yes(write({},'rooms/graduation/public/open',false,T));
+const key='0'+'a1'.repeat(16),locked={rooms:{graduation:{tvkey:key}}},LP='rooms/graduation/letters';
+yes(write({},'rooms/graduation/tvkey',key,T),'교사가 큰 화면 열쇠를 만듦');
+[[key,true,locked,true],[key,false,locked,false],['0틀림',true,locked,false],[null,true,locked,false],[null,true,{},false],[null,false,{},false],[key,true,{},false]].forEach(x=>{query={startAt:x[0],orderByKey:x[1]};assert.strictEqual(readOk(LP,null,x[2]),x[3],'열쇠로 읽기 '+JSON.stringify(x));});
+query={startAt:key,orderByKey:true};no(readOk('rooms/test/letters',null,locked),'다른 방의 열쇠');no(readOk('rooms/graduation',null,locked));
 console.log('모두 통과');

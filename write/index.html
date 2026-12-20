@@ -7,7 +7,7 @@
 <title>별이 될 한마디 - 졸업식 별빛 방명록</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <!-- 글꼴은 화면을 먼저 그린 뒤에 적용: 글꼴 서버가 막혀도 빈 화면이 되지 않게 함. 지우지 마세요 -->
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../style.css">
 <style>
 #bg{position:fixed;left:0;top:0;width:100%;height:100vh}
@@ -68,7 +68,6 @@ footer{position:relative;margin-top:12px;padding:10px 16px 14px;background:#0405
 const paint=()=>{const b=$('#bg'),W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2),c=b.getContext('2d');b.width=W*D;b.height=H*D;c.scale(D,D);paintSky(c,W,H,.8,W<700?150:320);paintLand(c,W,H);};
 paint();let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;paint();}});
 const form=$('#form'),text=$('#text'),cls=$('#cls'),num=$('#num'),name_=$('#name'),anon=$('#anon'),err=$('#err'),send=$('#send');
-const newKey=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,n=>(n%36).toString(36)).join('');};
 let to=0,k=newKey();
 $('#demo').hidden=ONLINE;
 $('#who').innerHTML=TO.map((t,i)=>'<label><input type="radio" name="to" value="'+i+'"'+(i?'':' checked')+'><span>'+t+'</span></label>').join('');

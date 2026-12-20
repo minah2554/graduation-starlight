@@ -7,16 +7,16 @@
 <title>큰 화면 - 졸업식 별빛 방명록</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <!-- 글꼴은 화면을 먼저 그린 뒤에 적용: 글꼴 서버가 막혀도 빈 화면이 되지 않게 함. 지우지 마세요 -->
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../style.css">
 <style>
 html,body{height:100%;overflow:hidden}
 body{line-height:normal}
 canvas,#stage{position:absolute;left:0;top:0;width:100%;height:100%}
 .top{position:absolute;left:3vw;right:3vw;top:3.4vh;display:flex;justify-content:space-between;align-items:baseline;transition:opacity .8s;pointer-events:none}
-h1{font:400 3.8vh 'Jua',sans-serif}
+h1{font:400 3.8vh 'Cafe24ClassicType','Gowun Dodum',serif}
 .count{font-size:2.6vh;color:var(--soft)}
-.count b{font:400 3.4vh 'Jua',sans-serif;color:var(--cream)}
+.count b{font:400 3.4vh 'Cafe24ClassicType','Gowun Dodum',serif;color:var(--cream)}
 .qr{position:absolute;right:3vw;bottom:5.6vh;display:flex;align-items:flex-end;transition:opacity .8s;font-size:2.2vh;pointer-events:none}
 .qr img{width:17vh;height:17vh;margin-left:1.4vh;border-radius:.8vh;image-rendering:pixelated}
 .final .top,.final .qr,.noqr .qr{opacity:0}
@@ -183,10 +183,12 @@ async function loop(){
 /* ---------- 음악: 브라우저는 화면을 한 번 눌러야 소리를 허용함 ---------- */
 const bgm=new Audio('../더윈드-다시 만나.m4a');bgm.loop=true;bgm.volume=.5;let noFile=false; // 저작권이 있는 음원이라 저장소에는 없음. 파일이 없으면 컴퓨터에서 고름
 const label=()=>{$('#mus').textContent=noFile?'음악 파일 고르기':bgm.paused?'음악 켜기':'음악 끄기';};
-bgm.onplay=bgm.onpause=label;bgm.onerror=()=>{noFile=true;label();};
+bgm.onplay=bgm.onpause=label;bgm.onerror=async()=>{noFile=true;label(); // 사이트에 음원이 없으면 이 컴퓨터가 기억한 파일을 씀
+  if(recalled||!window.caches)return;recalled=true;const m=await caches.match('/bgm').catch(()=>null);if(m)useFile(await m.blob());};
+let recalled=false;const useFile=b=>{noFile=false;bgm.src=URL.createObjectURL(b);label();};
 const play=()=>bgm.play().catch(()=>{});
 $('#mus').onclick=()=>{if(noFile)$('#file').click();else if(bgm.paused)play();else bgm.pause();};
-$('#file').onchange=e=>{const a=e.target.files[0];if(!a)return;noFile=false;bgm.src=URL.createObjectURL(a);play();};
+$('#file').onchange=e=>{const a=e.target.files[0];if(!a)return;useFile(a);play();if(window.caches)caches.open('starlight-bgm').then(c=>c.put('/bgm',new Response(a))).catch(()=>{});};
 addEventListener('pointerdown',function first(e){if(e.target.id!=='mus'&&!noFile)play();removeEventListener('pointerdown',first);});
 
 cv.onclick=e=>{if(final)return;let n=null,d=26;letters.forEach(l=>{const q=Math.hypot(l.x*W-e.clientX,l.y*H-e.clientY);if(l.lit&&!l.out&&q<d){d=q;n=l;}});if(n)forced=n;};
@@ -204,7 +206,7 @@ try{const q=qrcode(0,'M');q.addData(new URL(page('write'),location.href).href);q
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,200);});
 faint.forEach(b=>{b.c=tint();});
 resize();requestAnimationFrame(draw);loop();
-teacher(db=>{db.state(control,denied);db.letters(sync,denied);});
+bigScreen(db=>{db.state(control,denied);db.letters(sync,denied);});
 </script>
 </body>
 </html>

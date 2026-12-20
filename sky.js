@@ -14,20 +14,52 @@ function noise(x,y){const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*
 function fbm(x,y,o){let s=0,a=.5,n=0;while(o--){s+=a*noise(x,y);n+=a;x=x*2.03+17.3;y=y*2.03+9.1;a*=.52;}return s/n;}
 const schoolX=(W,H)=>W/H<1.1?.5:.25; // 은하수가 시작되는 왼쪽 아래. 세로 화면에서는 가운데
 const unit=(W,H)=>Math.min(H*.0115,W*.0145),roofY=(W,H)=>H*.97-unit(W,H)*10;
-function school(c,W,H){
-  const x=W*schoolX(W,H),u=unit(W,H),top=H*.97-u*10.4,warm=['255,206,128','255,222,164','255,190,108'];
-  const glow=(gx,gy,gr,a)=>{const q=c.createRadialGradient(gx,gy,0,gx,gy,gr);q.addColorStop(0,'rgba(255,204,130,'+a+')');q.addColorStop(.4,'rgba(255,190,120,'+a*.3+')');q.addColorStop(1,'rgba(255,180,110,0)');c.fillStyle=q;c.fillRect(gx-gr,gy-gr,gr*2,gr*2);};
-  c.save();c.translate(x,0);c.scale(1.5,1);glow(0,H*.9,20*u,.2);c.restore(); // 학교 둘레의 옅은 불빛
-  c.fillStyle='#0A0A1B';c.fillRect(x-23*u,top,46*u,14*u);c.fillRect(x-4*u,top-3.4*u,8*u,17*u);c.fillRect(x-19*u,top-1*u,3*u,1*u);c.fillRect(x+13*u,top-1.3*u,4*u,1.3*u);
-  c.strokeStyle='rgba(176,140,214,.3)';c.lineWidth=Math.max(1,.1*u);c.beginPath(); // 하늘빛이 닿는 지붕 가장자리
-  c.moveTo(x-23*u,top);c.lineTo(x-4*u,top);c.lineTo(x-4*u,top-3.4*u);c.lineTo(x+4*u,top-3.4*u);c.lineTo(x+4*u,top);c.lineTo(x+23*u,top);
-  c.moveTo(x-27*u,H*.97);c.lineTo(x-27*u,top-3*u);c.stroke();
-  for(let f=0;f<3;f++)for(let i=0;i<40;i++){const wx=x-22.2*u+i*1.12*u;if(Math.abs(wx+.4*u-x)<4.7*u)continue;
-    const room=i>>2,on=grid(room*7+3,f*13+5)>.36,b=on?.5+.5*grid(room+50,f+9):.07;c.fillStyle='rgba('+warm[room*3+f&1?0:(room+f)%3]+','+b*(.82+.18*grid(i,f+30))+')';c.fillRect(wx,top+(1.1+f*2.35)*u,.86*u,1.25*u);}
-  for(let f=1;f<3;f++){c.fillStyle='rgba(255,214,146,.62)';c.fillRect(x-2.6*u,top+(1.1+f*2.35)*u,5.2*u,1.1*u);}
-  c.fillStyle='#FFE9BE';c.beginPath();c.arc(x,top-.5*u,1.25*u,0,7);c.fill();glow(x,top-.5*u,4*u,.35);
-  c.strokeStyle='#1B1430';c.lineWidth=.2*u;c.beginPath();c.moveTo(x,top-1.3*u);c.lineTo(x,top-.5*u);c.lineTo(x+.6*u,top-.2*u);c.stroke();
-  [-31,-25.5,25.5,31].forEach(q=>{c.fillStyle='#0A0A1B';c.fillRect(x+q*u-.08*u,top+5*u,.16*u,8*u);c.fillStyle='#FFE3B0';c.beginPath();c.arc(x+q*u,top+5*u,.26*u,0,7);c.fill();glow(x+q*u,top+5*u,4*u,.45);});
+function school(c,W,H){ // 비스듬히 본 4층 교사. 단위는 u, 원점은 건물 아래 가운데
+  const u=unit(W,H),poly=(k,p,f)=>{k.fillStyle=f;k.beginPath();p.forEach((a,i)=>i?k.lineTo(a[0],a[1]):k.moveTo(a[0],a[1]));k.closePath();k.fill();};
+  // 원근이 있는 벽면: 가로 s(0~1), 높이 t(0~1)를 화면 위치로
+  const face=(xl,hl,xr,hr)=>(s,t)=>{const a=(1-s)/hl,b=s/hr;return [(xl*a+xr*b)/(a+b),-t/(a+b)];};
+  const box=(k,F,s0,s1,t0,t1,f)=>poly(k,[F(s0,t0),F(s1,t0),F(s1,t1),F(s0,t1)],f);
+  const grad=(x0,y0,x1,y1,a)=>{const q=c.createLinearGradient(x0,y0,x1,y1);a.forEach((v,i)=>q.addColorStop(i/(a.length-1),v));return q;};
+  const lit=document.createElement('canvas');lit.width=280;lit.height=88;const g=lit.getContext('2d');g.scale(4,4);g.translate(35,20); // 번지는 불빛만 따로 모음
+  const M=face(-24,7,12.5,10.2),S=face(12.5,10.2,18,8.9);
+  c.save();c.translate(W*schoolX(W,H),H*.963);c.scale(u,u);
+  // 뒤쪽 체육관
+  c.fillStyle='#120F24';c.beginPath();c.moveTo(16,1);c.lineTo(16,-4.4);c.quadraticCurveTo(23,-7.2,30,-4);c.lineTo(30,1);c.fill();
+  for(let i=0;i<9;i++)poly(c,[[19+i*1.15,-3.9],[19.8+i*1.15,-3.9],[19.8+i*1.15,-3.3],[19+i*1.15,-3.3]],'rgba(120,108,168,'+(.08+.12*grid(i,91))+')');
+  // 벽: 하늘빛이 닿는 위쪽은 조금 밝고 아래는 안개에 잠김
+  box(c,M,0,1,-.1,1,grad(-24,0,12.5,0,['#1C1733','#241D3F']));box(c,S,0,1,-.1,1,'#110E22');
+  box(c,M,0,1,.98,1.03,'rgba(146,118,186,.42)');box(c,S,0,1,.98,1.03,'rgba(110,90,150,.25)');
+  for(let f=1;f<4;f++){box(c,M,0,1,f/4-.012,f/4+.01,'rgba(140,118,180,.13)');box(c,M,0,1,f/4-.03,f/4-.012,'rgba(4,4,16,.35)');}
+  const N=11,T=7; // 교실 11칸, 계단실은 여덟째 칸
+  for(let f=0;f<4;f++)for(let n=0;n<N;n++){if(n===T)continue;
+    const on=grid(n*5+3,f*17+8)>.7,cool=grid(n+61,f+4)>.62,col=cool?'214,224,226':'255,206,142',lum=.45+.45*grid(n+20,f+33);
+    for(let i=0;i<4;i++){const s0=(n+.09+i*.212)/N,s1=s0+.18/N,t0=(f+.3)/4,t1=(f+.77)/4,v=grid(n*4+i,f+50);
+      if(!on){box(c,M,s0,s1,t0,t1,'rgba(116,106,172,'+(.07+.13*v)+')');continue;}
+      const b=lum*(v>.82?.35:.8+.2*v); // 가끔 커튼을 친 창
+      box(c,M,s0,s1,t0,t1,'rgba('+col+','+b*.62+')');box(c,M,s0,s1,t0+(t1-t0)*.45,t1,'rgba('+col+','+b*.5+')');box(g,M,s0,s1,t0,t1,'rgba('+col+','+b+')');
+      box(c,M,(s0+s1)/2-.0006,(s0+s1)/2+.0006,t0,t1,'rgba(18,14,34,.7)');}}
+  for(let f=0;f<4;f++)for(let i=0;i<2;i++)box(c,S,.22+i*.34,.4+i*.34,(f+.34)/4,(f+.72)/4,'rgba(116,106,172,'+(.05+.09*grid(i,f+70))+')');
+  // 계단실과 현관
+  const a=T/N,b=(T+1)/N;box(c,M,a,b,-.1,1.15,'#2A2247');box(c,M,a,b,1.13,1.17,'rgba(146,118,186,.4)');
+  for(let f=0;f<8;f++){const v=.16+.2*grid(f,77);box(c,M,a+.026,b-.026,.2+f*.105,.29+f*.105,'rgba(255,206,142,'+v+')');box(g,M,a+.026,b-.026,.2+f*.105,.29+f*.105,'rgba(255,206,142,'+v*.6+')');}
+  box(c,M,a-.012,b+.012,.15,.175,'#3A2F58');box(c,M,a+.012,b-.012,-.02,.15,'rgba(255,214,156,.6)');box(g,M,a,b,-.02,.15,'rgba(255,206,142,.9)');
+  // 옥상: 물탱크, 실외기, 안테나
+  box(c,M,.2,.255,1.06,1.16,'#1A1530');box(c,M,.2,.255,1.15,1.165,'rgba(146,118,186,.35)');box(c,M,.21,.215,1,1.06,'#1A1530');box(c,M,.24,.245,1,1.06,'#1A1530');
+  [.42,.45,.48,.83,.855].forEach((s,i)=>box(c,M,s,s+.018,1.02,1.055+.012*(i%2),'#1A1530'));
+  c.strokeStyle='rgba(60,50,90,.9)';c.lineWidth=.06;c.beginPath();[[.66,1.15,1.32],[.69,1.15,1.24]].forEach(q=>{c.moveTo.apply(c,M(q[0],q[1]));c.lineTo.apply(c,M(q[0],q[2]));});c.stroke();
+  box(c,M,0,1,-.1,.5,grad(0,-5,0,0,['rgba(70,44,98,0)','rgba(70,44,98,.42)']));box(c,S,0,1,-.1,.5,grad(0,-5,0,0,['rgba(50,32,76,0)','rgba(50,32,76,.4)'])); // 낮게 깔린 안개
+  // 길가 등: 간격을 고르지 않게
+  [[-18.5,-2.5],[-5.6,-2.7],[15.4,-3.2],[26.5,-2.6]].forEach(p=>{c.fillStyle='#0B0A1A';c.fillRect(p[0]-.04,p[1],.08,-p[1]+1);c.fillStyle='#FFE2B2';c.beginPath();c.arc(p[0],p[1],.13,0,7);c.fill();g.fillStyle='rgba(255,200,126,1)';g.beginPath();g.arc(p[0],p[1],.5,0,7);g.fill();});
+  // 앞마당 나무: 잎 뭉치를 겹쳐 가장자리가 고르지 않게
+  [[-30,3.3],[-27,4.2],[-22.6,2.7],[-20.4,2],[-14.6,3.1],[-12.3,2.3],[-8,1.8],[-2.6,2.5],[-.8,1.7],[8.2,2.2],[10.4,3.1],[13.4,3.9],[17.6,2.6],[21.4,3.6],[23.4,2.6],[28.6,3.4],[31.6,4.3]].forEach((t,n)=>{
+    c.fillStyle='#080716';c.fillRect(t[0]-.1,-t[1]*.5,.2,t[1]*.6+1);
+    for(let j=0;j<150;j++){const q=grid(j,n*3+100)*6.3,d=Math.sqrt(grid(j,n*3+101)),y=Math.sin(q)*d,w=1-.35*Math.max(0,-y);
+      c.fillStyle=y<-.25&&grid(j,n+200)>.6?'#171330':grid(j,n+201)>.5?'#0A0919':'#0D0B1E';
+      c.beginPath();c.ellipse(t[0]+Math.cos(q)*d*t[1]*.42*w,-t[1]*.62+y*t[1]*.42,t[1]*(.04+.05*grid(j,n+202)),t[1]*(.03+.035*grid(j,n+203)),q,0,7);c.fill();}});
+  // 불빛 번짐: 작은 그림을 키워 자연스럽게 흐림
+  const small=document.createElement('canvas');small.width=47;small.height=15;const k=small.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(lit,0,0,47,15);
+  c.globalCompositeOperation='lighter';c.imageSmoothingQuality='high';c.globalAlpha=.3;c.drawImage(lit,-35,-20,70,22);c.globalAlpha=.5;c.drawImage(small,-35,-20,70,22);
+  c.restore();
 }
 const step=(a,b,x)=>ease((x-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k;
 const SKY=[[0,4,6,20],[.35,9,13,46],[.62,23,22,74],[.8,58,36,104],[.9,112,66,142],[1,140,84,158]];
@@ -59,8 +91,8 @@ function paintLand(l,W,H){ // 산 능선: 먼 산은 옅게, 가까운 산은 �
   [['#1B1436',.95,.15,1.5,3,0],['#0B0A1C',.97,.13,1.1,40,.006],['#04050D',.985,.06,1.6,80,.011]].forEach(a=>{
     if(++layer===3)school(l,W,H);
     l.fillStyle=a[0];l.beginPath();l.moveTo(0,H);
-    for(let x=0;x<=W;x+=1){const u=x/H,y=a[1]-a[2]*(fbm(u*a[3]+a[4],a[4],5)-.15),f=u*95+a[4],fir=(1-Math.abs((f%1)*2-1))*(.35+.65*grid(Math.floor(f),7))*step(.3,.6,noise(u*7,a[4])); // 뾰족한 나무 끝
-      l.lineTo(x,(y-a[5]*(fir+.5*noise(u*260,3)))*H);}
+    for(let x=0;x<=W;x+=1){const u=x/H,y=a[1]-a[2]*(fbm(u*a[3]+a[4],a[4],5)-.15),wood=(1.5*fbm(u*34+a[4],a[4],3)+.7*noise(u*120,a[4])+.35*noise(u*330,9)-.55)*step(.2,.6,noise(u*5,a[4])); // 크고 작은 나무가 섞인 숲 윤곽
+      l.lineTo(x,(y-a[5]*wood)*H);}
     l.lineTo(W,H);l.fill();});
 }
 function drawTitle(k,S,X,Y){k.fillStyle=k.strokeStyle='#FFF0CF';k.lineJoin=k.lineCap='round';k.textAlign='center';k.textBaseline='middle';

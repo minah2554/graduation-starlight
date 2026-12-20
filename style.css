@@ -1,9 +1,10 @@
+@font-face{font-family:'Cafe24ClassicType';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2210-2@1.0/Cafe24ClassicType-Regular.woff2') format('woff2');font-weight:normal;font-display:swap}
 /* 모든 화면이 함께 쓰는 색, 편지지, 버튼. 볼드체는 쓰지 않음 */
 :root{--cream:#FFF0CF;--soft:#BDC1DA;--ink:#17163F;--ac:134,84,10;--u:1vh}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 body{min-height:100%;background:#070A1C;color:var(--cream);font:400 16px/1.6 'Gowun Dodum',sans-serif;font-synthesis:none;word-break:keep-all}
-h1,h2{font-family:'Jua',sans-serif;font-weight:400;line-height:1.3}
+h1,h2{font-family:'Cafe24ClassicType','Gowun Dodum',serif;font-weight:400;line-height:1.3}
 a{color:inherit}
 .paper{position:relative;padding:calc(var(--u)*3.6) calc(var(--u)*4) calc(var(--u)*2.8);border-radius:calc(var(--u)*.5);background:linear-gradient(160deg,#FBF9FF,#E9E4FA);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .paper:before{content:"";position:absolute;left:var(--u);right:var(--u);top:var(--u);bottom:var(--u);border:max(1px,calc(var(--u)*.14)) solid rgba(var(--ac),.42);border-radius:calc(var(--u)*.3);pointer-events:none}

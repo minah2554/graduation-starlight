@@ -14,7 +14,7 @@ const CONFIG={
     appId:'1:973648113845:web:3e48ef0d13c0ca779b8efc'
   }
 };
-const VERSION='v2.1';
+const VERSION='v2.2';
 
 /* ===== 공통 도구 ===== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -45,13 +45,14 @@ const shown=l=>!isBad(l.text)&&(l.anon||!isBad(l.from));
 // 화면 상태: open만 누구나 읽고, 나머지는 교사만 읽음
 const STATE={open:true,paused:false,final:false,qr:true};
 class FireDB{
-  constructor(){this.root=firebase.database().ref('rooms/'+ROOM);}
-  letters(cb,fail){this.root.child('letters').on('value',s=>cb(s.val()||{}),fail);}
+  constructor(key){this.root=firebase.database().ref('rooms/'+ROOM);const l=this.root.child('letters');this.list=key?l.orderByKey().startAt(key):l;} // 열쇠는 0으로 시작해 모든 글(1-…~4-…)보다 앞이라 전부 읽힘
+  letters(cb,fail){this.list.on('value',s=>cb(s.val()||{}),fail);}
   state(cb,fail){const s=Object.assign({},STATE);let a,b;const go=()=>{if(a&&b)cb(Object.assign({},s));};
     this.root.child('public').on('value',v=>{Object.assign(s,{open:STATE.open},v.val());a=1;go();},fail);
     this.root.child('control').on('value',v=>{Object.assign(s,{paused:false,final:false,qr:true},v.val());b=1;go();},fail);}
   set(k,v){return this.root.child((k==='open'?'public/':'control/')+k).set(v);}
   remove(id){return this.root.child('letters/'+id).remove();}
+  async tvKey(){const r=this.root.child('tvkey'),v=(await r.once('value')).val();if(v)return v;const k='0'+newKey()+newKey();await r.set(k);return k;}
   clear(){return this.root.child('letters').remove();}
 }
 class DemoDB{ // 연습 모드: 이 브라우저 안에서만
@@ -66,6 +67,8 @@ class DemoDB{ // 연습 모드: 이 브라우저 안에서만
   remove(id){const a=this.get('letters');delete a[id];return this.put('letters',a);}
   clear(){return this.put('letters',{});}
 }
+
+const newKey=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,n=>(n%36).toString(36)).join('');};
 
 /* ===== 학생 화면: 계속 연결하지 않고 필요할 때만 요청(동시 접속 수를 쓰지 않음) ===== */
 async function rest(method,path,body){
@@ -93,12 +96,27 @@ async function sendLetter(cls,num,letter){
 /* ===== 교사 로그인: 비밀번호는 Firebase 서버가 확인하며 코드에는 없음 ===== */
 const PREFIX='starlight-'; // Firebase 비밀번호는 6자 이상이어야 해서 앞에 붙임
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+async function connect(names){
+  for(const n of names)if(!(window.firebase&&(n==='app'||firebase[n])))await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+n+'-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(CONFIG.firebase);
+}
+const offline='<h2>연결하지 못했어요</h2><p>인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>';
+// 큰 화면: 관리 화면이 만든 비밀 주소(#열쇠)로 열면 로그인이 필요 없음. 한 번 열면 그 브라우저가 기억함
+async function bigScreen(run){
+  if(!ONLINE)return run(new DemoDB());
+  const n='gs_tv_'+ROOM,h=location.hash.slice(1);
+  if(h){localStorage.setItem(n,h);history.replaceState(null,'',location.pathname+location.search);} // 강당 화면 주소창에 열쇠가 보이지 않게 지움
+  const key=localStorage.getItem(n);if(!key)return teacher(run);
+  try{await connect(['app','database']);}catch(e){const b=document.createElement('div');b.className='login';b.innerHTML=offline;document.body.appendChild(b);return;}
+  const db=new FireDB(key);
+  try{await db.list.once('value');}catch(e){localStorage.removeItem(n);return teacher(run);} // 바뀐 열쇠면 로그인으로
+  run(db);
+}
 async function teacher(run){
   if(!ONLINE)return run(new DemoDB(),null);
   const box=document.createElement('form');box.className='login';document.body.appendChild(box);
-  try{for(const n of ['app','auth','database'])await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+n+'-compat.js');}
-  catch(e){box.innerHTML='<h2>연결하지 못했어요</h2><p>인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>';return;}
-  firebase.initializeApp(CONFIG.firebase);const auth=firebase.auth();let started=false;
+  try{await connect(['app','auth','database']);}catch(e){box.innerHTML=offline;return;}
+  const auth=firebase.auth();let started=false;
   box.innerHTML='<h2>교사 로그인</h2><label>이메일<input type="email" name="mail" autocomplete="username" required></label><label>비밀번호<input type="password" name="pw" autocomplete="current-password" required></label><button class="main">들어가기</button><p class="err" role="alert"></p>';
   box.mail.value=localStorage.getItem('gs_mail')||'';
   const err=$('.err',box),btn=$('button',box);
