@@ -7,7 +7,7 @@
 <!-- 글꼴은 화면을 먼저 그린 뒤에 적용: 글꼴 서버가 막혀도 빈 화면이 되지 않게 함. 지우지 마세요 -->
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--cream:#FFF0CF;--soft:#BDC1DA;--ink:#2B3942;--gold:#B9812F}
+:root{--cream:#FFF0CF;--soft:#BDC1DA;--ac:255,214,150}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#070A1C;color:var(--cream);font-family:'Gowun Dodum',sans-serif}
 canvas,#stage{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -24,20 +24,23 @@ h1{font:400 3.8vh 'Jua',sans-serif}
 .n2 .card,.n3 .card,.n4 .card,.n5 .card{margin-top:-5vh}.n2 .card:nth-child(even),.n3 .card:nth-child(even),.n4 .card:nth-child(even),.n5 .card:nth-child(even){margin-top:7vh}
 .sway{animation:sway 5s ease-in-out infinite alternate}
 @keyframes sway{from{transform:translateY(-.5vh) rotate(-.5deg)}to{transform:translateY(.5vh) rotate(.5deg)}}
-.paper{position:relative;padding:3.6vh 2.6vw 2.8vh;border-radius:.4vh;background:#FBF2DC;color:var(--ink);box-shadow:0 1.6vh 4vh rgba(2,3,14,.6),0 0 9vh rgba(190,180,255,.22);transform:scale(.04) rotate(-24deg);opacity:0;transition:transform .75s cubic-bezier(.2,1.25,.4,1),opacity .2s}
-.paper:before{content:"";position:absolute;left:1vh;right:1vh;top:1vh;bottom:1vh;border:1px solid rgba(43,57,66,.28);border-radius:.3vh}
-.p1{background:#E7F0E4}.p2{background:#FBE8E0}.p3{background:#E5EDF5}
+.paper{position:relative;padding:3.6vh 2.6vw 2.8vh;border-radius:.5vh;background:linear-gradient(160deg,rgba(35,34,86,.93),rgba(15,16,48,.95));color:var(--cream);box-shadow:0 1.6vh 4vh rgba(2,3,14,.65),0 0 7vh rgba(var(--ac),.16);transform:scale(.04) rotate(-24deg);opacity:0;transition:transform .75s cubic-bezier(.2,1.25,.4,1),opacity .2s}
+.paper:before{content:"";position:absolute;left:1vh;right:1vh;top:1vh;bottom:1vh;border:max(1px,.14vh) solid rgba(var(--ac),.42);border-radius:.3vh}
+/* 받는 사람마다 별빛 색과 별자리가 다름 */
+.p1{--ac:176,226,206}.p2{--ac:255,188,178}.p3{--ac:172,204,255}
 .n2 .paper,.n3 .paper,.n4 .paper,.n5 .paper{padding:3.2vh 1.8vw 2.4vh}
 .card.on .paper{transform:rotate(-1deg);opacity:1}
 .card:nth-child(even).on .paper{transform:rotate(1.1deg)}
 .to,.tx,.fr{position:relative;opacity:0;transition:opacity .7s .5s}
 .tx{transition-delay:.7s}.fr{transition-delay:1.1s}
 .on .to,.on .tx,.on .fr{opacity:1}
-.to{display:flex;align-items:center;font-size:2.3vh;color:#7A5520}
-.to svg{width:3.6vh;height:2.8vh;margin-right:.7vh;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.tx{margin:.8vh 0 1.2vh;font:400 6vh/1.2 'Nanum Pen Script',cursive;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;background:linear-gradient(transparent calc(100% - 1px),rgba(43,57,66,.2) 0) 0 0/100% 1.2em}
+.to{display:flex;align-items:center;font-size:2.3vh;color:rgb(var(--ac))}
+.to svg{width:3.6vh;height:2.8vh;margin-right:.7vh;fill:none;stroke:rgb(var(--ac));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tx{margin:.8vh 0 1.2vh;font:400 6vh/1.2 'Nanum Pen Script',cursive;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 0 .22em rgba(255,224,160,.32)}
 .n2 .tx{font-size:5.3vh}.n3 .tx{font-size:4.8vh}.n4 .tx,.n5 .tx{font-size:4.6vh}
-.fr{font-size:2.2vh;text-align:right}
+.fr{display:flex;justify-content:space-between;align-items:flex-end;font-size:2.2vh;color:#D9D8EA}
+.fr svg{width:8vh;height:5.2vh;margin:-1.4vh 0 -.4vh;fill:rgb(var(--ac));stroke:rgba(var(--ac),.45);stroke-width:.7;overflow:visible}
+.fr circle{stroke:none}
 footer{position:absolute;left:0;right:0;bottom:1.5vh;text-align:center;font-size:max(11px,1.6vh);color:var(--soft);pointer-events:none}
 .sep{margin:0 .7em;opacity:.6}
 .bar{position:absolute;left:3vw;top:9vh;font-size:13px;color:var(--soft)}
@@ -65,7 +68,7 @@ footer{position:absolute;left:0;right:0;bottom:1.5vh;text-align:center;font-size
   <button data-new="1">새 글 1통</button><button data-new="18">새 글 18통 몰림</button>
   <button data-set="0">별 0개</button><button data-set="30">별 30개</button><button data-set="100">별 100개</button><button data-set="255">별 255개</button>
   <button id="fin">마지막 장면</button><button id="mus">음악 켜기</button><input id="file" type="file" accept="audio/*" hidden></div>
-<footer>© 2026 MINARI STUDIO. All rights reserved.<span class="sep">|</span>Graduation Starlight Web App v0.6</footer>
+<footer>© 2026 MINARI STUDIO. All rights reserved.<span class="sep">|</span>Graduation Starlight Web App v1.6</footer>
 <script>
 const MUSIC='../더윈드-다시 만나.m4a'; // 저작권이 있는 음원이라 저장소에는 올리지 않음(.gitignore)
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),R=Math.random,PI=Math.PI;
@@ -82,6 +85,10 @@ const SAMPLES=[
  [0,'체육대회 때 목이 쉬도록 응원하던 우리 반, 잊지 않을게.','정이슬'],
  [3,'처음 교문에 들어오던 날보다 많이 자랐다. 앞으로도 천천히 가자.','한여울']];
 const CAP='<svg viewBox="0 0 54 42" aria-hidden="true"><path d="M3 15 27 4l24 11-24 11zM13 20v10q14 9 28 0V20M51 15v15M49 36l2-6 2 6"/></svg>';
+// 별자리: 북두칠성, 카시오페이아, 백조자리, 오리온자리 [점, 잇는 순서, 별 크기]
+const CON=[[[4,9],[17,6],[26,12],[36,17],[38,29],[54,31],[57,18]],[[3,9],[16,26],[29,14],[43,29],[56,8]],[[33,2],[31,13],[28,25],[25,37],[7,21],[19,17],[44,10],[57,5]],[[15,3],[41,6],[25,19],[30,20],[35,21],[18,36],[45,37]]]
+ .map((pt,i)=>{const line=['0 1 2 3 4 5 6 3','0 1 2 3 4','0 1 2 3|4 5 1 6 7','0 2 5|1 4 6|2 3 4|0 1'][i].split('|').map(q=>'M'+q.split(' ').map(n=>pt[n].join(' ')).join('L')).join('');
+  return '<svg viewBox="0 0 60 39" aria-hidden="true"><path fill="none" d="'+line+'"/>'+pt.map((c,n)=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+[1.9,1.3,1.6][(n+i)%3]+'"/>').join('')+'</svg>';});
 const cv=$('#sky'),cx=cv.getContext('2d');
 const faint=Array.from({length:170},()=>({x:R(),y:R()*.86,r:2+4*Math.pow(R(),3),p:R()*99,c:0})); // 배경 별 가운데 실제로 깜빡이는 것
 let W,H,U,D,letters=[],queue=[],deck=[],falls=[],rises=[],sparks=[],targets=[],art=null;
@@ -228,7 +235,7 @@ const halt=()=>skip||final;
 async function show(b){
   showing=true;skip=false;
   const st=$('#stage');st.className='n'+b.length;
-  st.innerHTML=b.map(l=>'<div class="card"><div class="sway"><div class="paper p'+l.to+'"><p class="to">'+CAP+TO[l.to]+'</p><p class="tx">'+esc(l.text)+'</p><p class="fr">'+esc(l.from||'익명의 졸업생')+'</p></div></div></div>').join('');
+  st.innerHTML=b.map(l=>'<div class="card"><div class="sway"><div class="paper p'+l.to+'"><p class="to">'+CAP+TO[l.to]+'</p><p class="tx">'+esc(l.text)+'</p><p class="fr">'+CON[l.to]+'<span>'+esc(l.from||'익명의 졸업생')+'</span></p></div></div></div>').join('');
   const cards=[...st.children],tx=[...st.querySelectorAll('.tx')],room=H*(b.length>1?.62:.71); // 가장 긴 글에 맞춰 함께 줄임
   for(let z=parseFloat(getComputedStyle(tx[0]).fontSize);z>18&&cards.some(c=>c.offsetHeight>room);z*=.94)tx.forEach(e=>{e.style.fontSize=z+'px';});
   const mid=cards.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2]);
